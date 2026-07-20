@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+:root {
+  --color-musgo-escuro: #4A4A4A;
+  --color-musgo-preto: #1A1A1A;
+  --color-areia: #EFEFEF;
+  --color-osso: #FFFFFF;
+  --color-terracota: #8CC63F;
+  --color-terracota-hover: #7AB52E;
+  --color-terracota-warm: #9ACD32;
+}
+
+@theme inline {
+  --color-musgo-escuro: var(--color-musgo-escuro);
+  --color-musgo-preto: var(--color-musgo-preto);
+  --color-areia: var(--color-areia);
+  --color-osso: var(--color-osso);
+  --color-terracota: var(--color-terracota);
+  --color-terracota-hover: var(--color-terracota-hover);
+  --color-terracota-warm: var(--color-terracota-warm);
+
+  --font-titulo: var(--font-fraunces);
+  --font-corpo: var(--font-inter);
+  --font-destaque: var(--font-space-grotesk);
+}
+
+/* ── Base Resets ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-osso);
+  color: var(--color-musgo-preto);
+  font-family: var(--font-corpo), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* ── Premium Grain Texture ── */
+.grain-texture {
+  position: relative;
+}
+.grain-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* ── Premium Multi-layer Shadows ── */
+.shadow-premium {
+  box-shadow:
+    0 1px 2px rgba(31, 42, 32, 0.04),
+    0 4px 8px rgba(31, 42, 32, 0.04),
+    0 12px 24px rgba(31, 42, 32, 0.06);
+}
+.shadow-premium-hover {
+  box-shadow:
+    0 2px 4px rgba(31, 42, 32, 0.05),
+    0 8px 16px rgba(31, 42, 32, 0.06),
+    0 24px 48px rgba(31, 42, 32, 0.08);
+}
+.shadow-premium-elevated {
+  box-shadow:
+    0 4px 6px rgba(31, 42, 32, 0.03),
+    0 12px 20px rgba(31, 42, 32, 0.05),
+    0 32px 64px rgba(31, 42, 32, 0.1);
+}
+
+/* ── Scrollbar Styling ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-musgo-escuro);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-terracota);
+}
+
+/* ── Selection ── */
+::selection {
+  background: var(--color-terracota);
+  color: var(--color-musgo-preto);
+}
+
+/* ── Focus Visible ── */
+:focus-visible {
+  outline: 2px solid var(--color-terracota);
+  outline-offset: 2px;
+}
+
+/* ── Canvas — crisp rendering for low-res frames ── */
+canvas {
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* ── Premium Card Surface ── */
+.card-surface {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+}
+
+/* ── Decorative divider line ── */
+.divider-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-musgo-escuro) 50%,
+    transparent 100%
+  );
+  opacity: 0.1;
+}
+
+/* ── Infinite Horizontal Marquee Loop ── */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee:hover,
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}

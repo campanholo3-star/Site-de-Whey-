@@ -1,0 +1,270 @@
+# PROJECT.md — MOVE | Technical Specification Document
+Versão: 1.0 | Status: Em desenvolvimento
+
+---
+
+## 1. VISÃO GERAL DO PRODUTO
+
+Nome: MOVE
+Tipo: E-commerce / site institucional de suplementos alimentares
+Objetivo: Apresentar produtos, gerar autoridade de marca e capturar leads/vendas (checkout mock nesta fase)
+Público-alvo: Praticantes de atividade física, 18-40 anos, classe B/C, mobile-first
+
+---
+
+## 2. STACK TÉCNICA (CONTRATO — NÃO ALTERAR SEM APROVAÇÃO EXPLÍCITA)
+
+| Camada          | Tecnologia              | Versão/Observação                    |
+|-----------------|--------------------------|---------------------------------------|
+| Framework       | Next.js                 | 14.x — App Router (obrigatório)      |
+| Linguagem       | TypeScript               | strict mode ativado                  |
+| Estilização     | Tailwind CSS             | 3.x — design system customizado      |
+| Animações       | Framer Motion            | usar motion e AnimatePresence        |
+| Ícones          | lucide-react             | ÚNICA lib de ícones permitida        |
+| Fontes          | next/font/google         | NUNCA via CDN/link externo            |
+| Estado global   | React Context + useReducer | carrinho de compras (client-side)  |
+| Deploy          | Vercel                   | branch main = produção               |
+| Package manager | npm                      | NÃO usar yarn/pnpm                   |
+
+Regra de ouro: nenhuma dependência nova sem estar listada aqui.
+
+---
+
+## 3. ARQUITETURA DE PASTAS (OBRIGATÓRIA)
+
+/app
+  layout.tsx                -> layout raiz (fontes, providers, metadata global)
+  page.tsx                  -> Home
+  /produtos/page.tsx
+  /produto/[slug]/page.tsx
+  /carrinho/page.tsx
+  /sobre/page.tsx
+  /faq/page.tsx
+  globals.css
+
+/components
+  /ui/
+    Button.tsx
+    Badge.tsx
+    Input.tsx
+  /layout/
+    Header.tsx
+    Footer.tsx
+    MobileMenu.tsx
+  /sections/
+    Hero.tsx
+    FeaturedProducts.tsx
+    BrandStory.tsx
+    Benefits.tsx
+    Newsletter.tsx
+  /product/
+    ProductCard.tsx
+    ProductGallery.tsx
+    ProductInfo.tsx
+    NutritionTable.tsx
+  /cart/
+    CartItem.tsx
+    CartSummary.tsx
+  /faq/
+    FAQAccordion.tsx
+
+/lib
+  products.ts                -> mock de dados (fonte única de verdade)
+  types.ts                    -> interfaces TypeScript centralizadas
+  constants.ts                -> cores, breakpoints, textos fixos
+  utils.ts                    -> formatação de moeda, slugify, etc.
+
+/context
+  CartContext.tsx              -> estado global do carrinho
+
+/public
+  /videos/hero-placeholder.mp4
+  /images/products/
+  /images/brand/
+
+/styles
+  globals.css                  -> apenas @tailwind directives + resets
+
+Convenções:
+- Componentes: PascalCase.tsx
+- Funções/hooks: camelCase.ts
+- Arquivos de rota: page.tsx, layout.tsx (padrão Next.js)
+- Nenhum componente deve exceder ~200 linhas — quebrar em subcomponentes se necessário
+
+---
+
+## 4. DESIGN SYSTEM (TOKENS)
+
+### 4.1 Cores — definir em tailwind.config.ts, nunca hex direto no JSX
+
+colors: {
+  'musgo-escuro': '#3A4A3D',
+  'musgo-preto': '#1F2A20',
+  'areia': '#EAE3D6',
+  'osso': '#FAF9F6',
+  'terracota': '#B5654A',
+}
+
+Regras de uso:
+- Fundo padrão: osso
+- Fundo de seções alternadas: areia
+- Textos principais: musgo-preto
+- CTAs primários: terracota (hover: escurecer 10%)
+- Header/Footer: musgo-escuro ou musgo-preto
+
+### 4.2 Tipografia
+
+fontFamily: {
+  titulo: ['var(--font-fraunces)'],
+  corpo: ['var(--font-inter)'],
+  destaque: ['var(--font-space-grotesk)'],
+}
+
+| Uso                  | Classe Tailwind                          |
+|-----------------------|-------------------------------------------|
+| H1 (Hero)             | text-5xl md:text-7xl font-titulo         |
+| H2 (Seção)            | text-3xl md:text-5xl font-titulo         |
+| H3 (Card/Subtítulo)   | text-xl md:text-2xl font-titulo          |
+| Corpo                 | text-base font-corpo leading-relaxed     |
+| CTA/Botão             | text-sm md:text-base font-destaque uppercase tracking-wide |
+
+### 4.3 Breakpoints (padrão Tailwind)
+sm:640px  md:768px  lg:1024px  xl:1280px  2xl:1536px
+
+### 4.4 Espaçamento
+- Seções: py-16 md:py-24 lg:py-32
+- Container padrão: max-w-7xl mx-auto px-4 md:px-8
+
+### 4.5 Animações (Framer Motion — padrão fixo)
+
+const fadeUp = {
+  initial: { opacity: 0, y: 40 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.6, ease: "easeOut" }
+}
+
+Valores padrão: duração 0.4-0.6s, easing easeOut. Nunca viewport: { once: false }. Botões em hover: scale até 1.02 (máximo 1.05).
+
+---
+
+## 5. MODELOS DE DADOS (/lib/types.ts)
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  category: 'whey' | 'pre-treino' | 'creatina' | 'vitaminas';
+  flavor?: string;
+  price: number; // centavos, ex: 12990 = R$129,90
+  images: string[];
+  description: string;
+  nutritionFacts: {
+    servingSize: string;
+    protein: number;
+    calories: number;
+    carbs: number;
+    fat: number;
+  };
+  inStock: boolean;
+  featured: boolean;
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+}
+
+---
+
+## 6. ESPECIFICAÇÃO DE PÁGINAS
+
+### 6.1 Home (/)
+| Seção | Componente | Requisitos |
+|--------|------------|------------|
+| Header | Header.tsx | fixed, transparente até scroll >50px, transição para sólido |
+| Hero | Hero.tsx | vídeo de fundo (loop, muted, autoplay), overlay semi-transparente bg-musgo-preto/50, H1 + CTA |
+| Produtos destaque | FeaturedProducts.tsx | grid 1-3 col, máximo 3 produtos com featured: true |
+| Sobre marca | BrandStory.tsx | texto + imagem, animação fadeUp |
+| Benefícios | Benefits.tsx | 3-4 ícones lucide-react + texto |
+| Newsletter | Newsletter.tsx | input + botão, validação client-side, sem backend |
+| Footer | Footer.tsx | links, redes sociais, ano dinâmico com new Date().getFullYear() |
+
+### 6.2 Produtos (/produtos)
+- Grid: grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
+- Filtro por categoria (client-side)
+- Card com ProductCard.tsx: imagem, nome, preço (BRL), CTA
+
+### 6.3 Produto individual (/produto/[slug])
+- generateStaticParams() + notFound() se slug não existir
+- Galeria (esquerda) + detalhes/preço/CTA (direita), stack em mobile
+- Botão "Adicionar ao carrinho": atualiza CartContext
+
+### 6.4 Carrinho (/carrinho)
+- Usa CartContext
+- Vazio: mensagem e CTA "Ver produtos"
+- Subtotal usando Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'})
+- Botão "Finalizar compra": comportamento mock com alert() ou modal, sem checkout real
+
+### 6.5 Sobre / FAQ
+- Conteúdo estático
+- FAQ com acordeão animado (AnimatePresence, height: auto)
+
+---
+
+## 7. SEO & METADATA
+- generateMetadata() em cada page.tsx
+- Título: [Nome da Página] | MOVE
+- Todas as imagens com alt descritivo (obrigatório), usar next/image
+
+---
+
+## 8. PERFORMANCE & ACESSIBILIDADE
+- Lighthouse mínimo: Performance 85+, A11y 90+
+- Vídeo hero: preload="metadata", playsInline, <10MB
+- aria-label em botões/links sem texto visível
+- Contraste AA mínimo nas cores
+- Foco visível (focus-visible:ring-2)
+
+---
+
+## 9. GIT & CONTROLE
+- Commits em português: feat:, fix:, etc.
+- Branch: main
+- Ignorar node_modules, .env, mídias >20MB
+
+---
+
+## 10. RESTRIÇÕES
+- Sem integração de pagamento real nesta fase
+- Produtos fora de /lib/products.ts estão proibidos
+- Cores, fontes, tokens não devem ser alterados sem atualização de seção correspondente
+- Não usar componentes de UI prontos (MUI, Chakra, Bootstrap, etc.)
+- Rotas/páginas fora da Seção 6 não podem ser criadas
+- Sempre next/image para imagens, nunca <img>
+- Não usar cores hexadecimais inline no JSX
+
+---
+
+## 11. ROADMAP (ordem de execução)
+
+1. Setup (Next.js + TS + Tailwind + Framer Motion) [feito]
+2. Design system + componentes /ui
+3. Layout base
+4. Hero (placeholder vídeo)
+5. Restante das seções da Home
+6. CartContext
+7. Página de Produtos + ProductCard
+8. Página de Produto individual + galeria
+9. Página de Carrinho
+10. Páginas Sobre + FAQ
+11. SEO (metadata em todas as páginas)
+12. Auditoria de acessibilidade e performance
+13. Substituir vídeo placeholder pelo vídeo final
+14. (Fase futura) Integração de pagamento real
+
+---
+
+## 12. INSTRUÇÃO PADRÃO PARA A IA
+
+Antes de gerar ou alterar qualquer código, leia este documento na íntegra. Siga estritamente a arquitetura, nomenclatura, tokens de design e restrições aqui definidas. Em caso de ambiguidade, priorize consistência com decisões já tomadas neste documento em vez de criar novas soluções.
