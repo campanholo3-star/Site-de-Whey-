@@ -8,8 +8,8 @@ export const NAV_LINKS = [
   { label: 'FAQ', href: '/faq' },
 ] as const;
 
-export const TOTAL_FRAMES = 180;
-export const FRAME_PATH_PREFIX = '/frames/ezgif-frame-';
+export const TOTAL_FRAMES = 144;
+export const FRAME_PATH_PREFIX = '/frames144/frame_';
 
 export const SOCIAL_LINKS = [
   { label: 'Instagram', href: 'https://instagram.com/move' },

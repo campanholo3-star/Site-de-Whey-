@@ -34,8 +34,8 @@ export function clamp(value: number, min: number, max: number): number {
  * Retorna o path da imagem de um frame (1-indexed)
  */
 export function getFramePath(frameNumber: number): string {
-  const padded = String(frameNumber).padStart(3, '0');
-  return `${FRAME_PATH_PREFIX}${padded}.jpg`;
+  const padded = String(frameNumber).padStart(4, '0');
+  return `${FRAME_PATH_PREFIX}${padded}.webp`;
 }
 
 /**

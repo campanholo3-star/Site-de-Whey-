@@ -20,11 +20,17 @@ export default function Hero() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const currentFrameRef = useRef(0);
-  const rafRef = useRef<number>(0);
+  const targetScrollFractionRef = useRef(0);
+  const currentScrollFractionRef = useRef(0);
+  const lastTickTimeRef = useRef(0);
+  const lowFpsCountRef = useRef(0);
   const dprRef = useRef(1);
   const sizeRef = useRef({ w: 0, h: 0 });
+
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
+  const [textOpacity, setTextOpacity] = useState(1);
 
   // Size the canvas backing store once (or on resize)
   const syncCanvasSize = useCallback(() => {
@@ -34,8 +40,12 @@ export default function Hero() {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
 
-    // Only resize the backing store when the CSS size or DPR actually changed
-    if (rect.width === sizeRef.current.w && rect.height === sizeRef.current.h && dpr === dprRef.current) return;
+    if (
+      rect.width === sizeRef.current.w &&
+      rect.height === sizeRef.current.h &&
+      dpr === dprRef.current
+    )
+      return;
     sizeRef.current = { w: rect.width, h: rect.height };
     dprRef.current = dpr;
 
@@ -43,23 +53,21 @@ export default function Hero() {
     canvas.height = Math.round(rect.height * dpr);
   }, []);
 
-  // Draw a specific frame on canvas — no longer touches width/height
+  // Draw a specific frame on canvas
   const drawFrame = useCallback((frameIndex: number) => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     const img = imagesRef.current[frameIndex];
-    if (!canvas || !ctx || !img) return;
+    if (!canvas || !ctx || !img || img.naturalWidth === 0) return;
 
     const dpr = dprRef.current;
     const w = sizeRef.current.w;
     const h = sizeRef.current.h;
 
-    // Reset transform, then scale for DPR and enable high-quality smoothing
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // Cover-fill the canvas (like background-size: cover)
     const imgRatio = img.naturalWidth / img.naturalHeight;
     const canvasRatio = w / h;
 
@@ -80,38 +88,180 @@ export default function Hero() {
     ctx.drawImage(img, drawX, drawY, drawW, drawH);
   }, []);
 
-  // Preload all frames
+  // Preload frames in priority + batches
   useEffect(() => {
-    let loaded = 0;
+    const total = TOTAL_FRAMES;
+    const priorityCount = 15;
     const images: HTMLImageElement[] = [];
 
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+    // Pre-populate images array
+    for (let i = 1; i <= total; i++) {
       const img = new Image();
-      img.src = getFramePath(i);
-      img.onload = () => {
-        loaded++;
-        setLoadingProgress(Math.round((loaded / TOTAL_FRAMES) * 100));
-        if (loaded === TOTAL_FRAMES) {
-          setIsLoaded(true);
-          syncCanvasSize();
-          drawFrame(0);
-        }
-      };
-      img.onerror = () => {
-        loaded++;
-        setLoadingProgress(Math.round((loaded / TOTAL_FRAMES) * 100));
-      };
       images.push(img);
     }
     imagesRef.current = images;
+
+    let loadedCount = 0;
+
+    const updateProgress = () => {
+      loadedCount++;
+      setLoadingProgress(Math.round((loadedCount / total) * 100));
+
+      // Draw first frame immediately once loaded
+      if (loadedCount === 1 && images[0].complete && images[0].naturalWidth > 0) {
+        syncCanvasSize();
+        drawFrame(0);
+      }
+    };
+
+    // Load priority frames (1 to 15)
+    let priorityLoaded = 0;
+
+    const startBackgroundLoading = () => {
+      const batchSize = 16;
+      const remainingStart = priorityCount + 1;
+      const remainingCount = total - priorityCount;
+      const totalBatches = Math.ceil(remainingCount / batchSize);
+
+      const loadBatch = (batchIdx: number) => {
+        if (batchIdx >= totalBatches) {
+          setIsLoaded(true);
+          return;
+        }
+
+        const startIdx = remainingStart + batchIdx * batchSize;
+        const endIdx = Math.min(startIdx + batchSize - 1, total);
+        let batchLoadedCount = 0;
+        const batchTotal = endIdx - startIdx + 1;
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const img = images[i - 1];
+          img.onload = () => {
+            updateProgress();
+            batchLoadedCount++;
+            if (batchLoadedCount === batchTotal) {
+              loadBatch(batchIdx + 1);
+            }
+          };
+          img.onerror = () => {
+            updateProgress();
+            batchLoadedCount++;
+            if (batchLoadedCount === batchTotal) {
+              loadBatch(batchIdx + 1);
+            }
+          };
+          img.src = getFramePath(i);
+        }
+      };
+
+      loadBatch(0);
+    };
+
+    for (let i = 1; i <= priorityCount; i++) {
+      const img = images[i - 1];
+      img.onload = () => {
+        updateProgress();
+        priorityLoaded++;
+        if (priorityLoaded === priorityCount) {
+          setIsLoaded(true);
+          syncCanvasSize();
+          drawFrame(0);
+          startBackgroundLoading();
+        }
+      };
+      img.onerror = () => {
+        updateProgress();
+        priorityLoaded++;
+        if (priorityLoaded === priorityCount) {
+          setIsLoaded(true);
+          syncCanvasSize();
+          drawFrame(0);
+          startBackgroundLoading();
+        }
+      };
+      img.src = getFramePath(i);
+    }
   }, [drawFrame, syncCanvasSize]);
 
-  // Scroll-driven animation + text fade (single scroll listener)
-  const [textOpacity, setTextOpacity] = useState(1);
-
+  // Animation Loop (lerp scroll-driven sequence)
   useEffect(() => {
-    if (!isLoaded) return;
+    let active = true;
 
+    const tick = () => {
+      if (!active) return;
+
+      const target = targetScrollFractionRef.current;
+      const current = currentScrollFractionRef.current;
+      const diff = target - current;
+
+      if (Math.abs(diff) > 0.0001) {
+        // Smooth interpolation
+        currentScrollFractionRef.current += diff * 0.12;
+
+        const frameIndex = Math.min(
+          Math.floor(currentScrollFractionRef.current * TOTAL_FRAMES),
+          TOTAL_FRAMES - 1
+        );
+
+        // Find nearest loaded frame if target is not complete
+        let finalFrameIndex = frameIndex;
+        const img = imagesRef.current[frameIndex];
+        if (!img || !img.complete || img.naturalWidth === 0) {
+          let nearest = -1;
+          let minDistance = Infinity;
+          for (let idx = 0; idx < TOTAL_FRAMES; idx++) {
+            const currentImg = imagesRef.current[idx];
+            if (currentImg && currentImg.complete && currentImg.naturalWidth > 0) {
+              const distance = Math.abs(idx - frameIndex);
+              if (distance < minDistance) {
+                minDistance = distance;
+                nearest = idx;
+              }
+            }
+          }
+          if (nearest !== -1) {
+            finalFrameIndex = nearest;
+          }
+        }
+
+        if (finalFrameIndex !== currentFrameRef.current) {
+          currentFrameRef.current = finalFrameIndex;
+          drawFrame(finalFrameIndex);
+        }
+
+        setTextOpacity(clamp(1 - currentScrollFractionRef.current / 0.2, 0, 1));
+
+        // Monitor performance on mobile devices
+        const now = performance.now();
+        if (lastTickTimeRef.current > 0) {
+          const dt = now - lastTickTimeRef.current;
+          // Render frame time > 45ms corresponds to < 22 FPS
+          if (dt > 45 && window.innerWidth < 768) {
+            lowFpsCountRef.current += 1;
+            if (lowFpsCountRef.current >= 8) {
+              setUseFallback(true);
+            }
+          } else if (dt < 25) {
+            lowFpsCountRef.current = Math.max(0, lowFpsCountRef.current - 1);
+          }
+        }
+        lastTickTimeRef.current = now;
+      } else {
+        currentScrollFractionRef.current = target;
+        lastTickTimeRef.current = 0; // Reset tick time when idle
+      }
+
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
+    return () => {
+      active = false;
+    };
+  }, [drawFrame]);
+
+  // Scroll listener (ultra fast, setting target scroll position only)
+  useEffect(() => {
     const handleScroll = () => {
       const section = sectionRef.current;
       if (!section) return;
@@ -121,38 +271,19 @@ export default function Hero() {
       const viewportHeight = window.innerHeight;
       const scrolled = -rect.top;
       const scrollRange = sectionHeight - viewportHeight;
-      const scrollFraction = clamp(scrolled / scrollRange, 0, 1);
 
-      // Frame index
-      const frameIndex = Math.min(
-        Math.floor(scrollFraction * TOTAL_FRAMES),
-        TOTAL_FRAMES - 1
-      );
-
-      if (frameIndex !== currentFrameRef.current) {
-        currentFrameRef.current = frameIndex;
-        drawFrame(frameIndex);
+      if (scrollRange > 0) {
+        targetScrollFractionRef.current = clamp(scrolled / scrollRange, 0, 1);
       }
-
-      // Text fades out during first 20% of scroll
-      setTextOpacity(clamp(1 - scrollFraction / 0.2, 0, 1));
     };
 
-    const onScroll = () => {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(handleScroll);
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
 
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(rafRef.current);
-    };
-  }, [isLoaded, drawFrame]);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-  // Handle resize — sync size then redraw
+  // Handle Resize
   useEffect(() => {
     if (!isLoaded) return;
 
@@ -203,13 +334,36 @@ export default function Hero() {
           </div>
         )}
 
-        {/* Canvas */}
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 w-full h-full"
-          style={{ filter: 'contrast(1.02)' }}
-          aria-hidden="true"
-        />
+        {/* Canvas / Fallback */}
+        {useFallback ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-musgo-preto z-0">
+            <img
+              src="/frames144/frame_0001.webp"
+              alt="Synthesize Whey Protein"
+              className="w-auto h-[70vh] max-h-[600px] object-contain animate-float-product"
+              style={{ filter: 'contrast(1.02)' }}
+            />
+          </div>
+        ) : (
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full"
+            style={{ filter: 'contrast(1.02)' }}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* CSS Fallback Animation Styles */}
+        <style dangerouslySetInnerHTML={{__html: `
+          @keyframes floatProduct {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1.5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+          }
+          .animate-float-product {
+            animation: floatProduct 5s ease-in-out infinite;
+          }
+        `}} />
 
         {/* Gradient overlays for depth */}
         <div
