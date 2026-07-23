@@ -13,6 +13,7 @@ export default function FeaturedProducts() {
   return (
     <section className="pt-24 md:pt-32 lg:pt-40 bg-osso grain-texture relative">
       <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -31,6 +32,7 @@ export default function FeaturedProducts() {
           </p>
         </motion.div>
 
+        {/* Product grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
           {products.map((product, i) => (
             <motion.div
@@ -48,24 +50,19 @@ export default function FeaturedProducts() {
             </motion.div>
           ))}
         </div>
-      </div>
 
-      {/* Full-width marquee banner between grid and CTA link */}
-      <div className="mt-16 md:mt-20 relative z-10">
-        <MarqueeBanner />
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        {/* "Ver todos os produtos" — ABOVE the marquee strip */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-center mt-12 pb-24 md:pb-32 lg:pb-40"
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="text-center mt-14 mb-14"
         >
           <Link
             href="/produtos"
             className="group inline-flex items-center gap-3 font-destaque text-xs uppercase tracking-[0.15em] text-musgo-escuro hover:text-terracota transition-colors duration-300"
+            style={{ fontWeight: 600 }}
           >
             <span>Ver todos os produtos</span>
             <ArrowRight
@@ -75,6 +72,9 @@ export default function FeaturedProducts() {
           </Link>
         </motion.div>
       </div>
+
+      {/* Full-width green marquee strip — flush, no extra spacing */}
+      <MarqueeBanner />
     </section>
   );
 }
