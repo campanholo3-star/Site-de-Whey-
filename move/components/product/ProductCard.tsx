@@ -145,10 +145,10 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.inStock && (
             <button
               onClick={() => addItem(product.id)}
-              className="w-9 h-9 rounded-full bg-areia/80 flex items-center justify-center text-musgo-escuro hover:bg-terracota hover:text-osso transition-all duration-300 cursor-pointer md:hidden shadow-sm"
+              className="w-12 h-12 flex-shrink-0 rounded-full bg-areia/80 flex items-center justify-center text-musgo-escuro hover:bg-terracota hover:text-osso transition-all duration-300 cursor-pointer md:hidden shadow-sm"
               aria-label={`Adicionar ${product.name} ao carrinho`}
             >
-              <ShoppingBag size={16} strokeWidth={1.5} />
+              <ShoppingBag size={20} strokeWidth={1.5} />
             </button>
           )}
         </div>

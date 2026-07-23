@@ -45,11 +45,10 @@ export default function ProdutosPage() {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-6 py-3 rounded-full font-destaque text-sm md:text-base uppercase tracking-wider transition-all duration-300 cursor-pointer ${
-                  selectedCategory === cat.id
+                className={`px-6 py-3 rounded-full font-destaque text-sm md:text-base uppercase tracking-wider transition-all duration-300 cursor-pointer ${selectedCategory === cat.id
                     ? 'bg-terracota text-musgo-preto font-bold shadow-md scale-105'
                     : 'bg-areia/80 text-musgo-escuro hover:bg-areia font-semibold'
-                }`}
+                  }`}
               >
                 {cat.label}
               </button>
@@ -58,7 +57,7 @@ export default function ProdutosPage() {
         </motion.div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
           {filteredProducts.map((product, i) => (
             <motion.div
               key={product.id}

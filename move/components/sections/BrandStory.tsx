@@ -10,7 +10,7 @@ const stats = [
 
 export default function BrandStory() {
   return (
-    <section className="py-24 md:py-32 lg:py-40 bg-areia grain-texture relative">
+    <section className="py-24 md:py-32 lg:py-40 bg-areia grain-texture relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
           {/* Text */}
@@ -68,7 +68,7 @@ export default function BrandStory() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: 'easeOut', delay: 0.2 }}
-            className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-premium-elevated bg-musgo-preto"
+            className="relative aspect-square md:aspect-[4/5] rounded-3xl overflow-hidden shadow-premium-elevated bg-musgo-preto w-full max-w-sm mx-auto lg:max-w-none"
           >
             {/* Background Commercial Video */}
             <video
