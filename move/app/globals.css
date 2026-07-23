@@ -157,3 +157,19 @@ canvas {
 .group:hover .animate-marquee {
   animation-play-state: paused;
 }
+
+/* ── Green Promo Strip Marquee ── */
+@keyframes marquee-banner {
+  0% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-banner {
+  animation: marquee-banner 22s linear infinite;
+  will-change: transform;
+}

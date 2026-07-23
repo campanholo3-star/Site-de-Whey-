@@ -499,9 +499,6 @@ export default function DesktopHero() {
                 : 'items-end text-right self-end'
               } max-w-lg sm:max-w-xl md:max-w-2xl`}
           >
-            <span className="font-destaque text-[10px] sm:text-xs uppercase tracking-[0.28em] text-terracota-warm mb-2 drop-shadow-[0_2px_8px_rgba(18,24,19,0.85)]">
-              {item.subtitle}
-            </span>
             <p className="font-titulo text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-osso tracking-tight leading-tight drop-shadow-[0_4px_28px_rgba(18,24,19,0.95)]">
               {item.text}
             </p>

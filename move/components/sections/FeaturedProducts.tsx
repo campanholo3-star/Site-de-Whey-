@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getFeaturedProducts } from '@/lib/products';
 import ProductCard from '@/components/product/ProductCard';
+import MarqueeBanner from '@/components/ui/MarqueeBanner';
 
 export default function FeaturedProducts() {
   const products = getFeaturedProducts().slice(0, 3);
 
   return (
-    <section className="py-24 md:py-32 lg:py-40 bg-osso grain-texture relative">
+    <section className="pt-24 md:pt-32 lg:pt-40 bg-osso grain-texture relative">
       <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -47,13 +48,20 @@ export default function FeaturedProducts() {
             </motion.div>
           ))}
         </div>
+      </div>
 
+      {/* Full-width marquee banner between grid and CTA link */}
+      <div className="mt-16 md:mt-20 relative z-10">
+        <MarqueeBanner />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.5 }}
-          className="text-center mt-16"
+          className="text-center mt-12 pb-24 md:pb-32 lg:pb-40"
         >
           <Link
             href="/produtos"

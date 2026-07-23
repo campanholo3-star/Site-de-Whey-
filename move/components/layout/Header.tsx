@@ -3,14 +3,16 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Menu, X } from 'lucide-react';
+import { ShoppingBag, Menu, X, User } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { NAV_LINKS, SITE_NAME } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import LoginModal from '@/components/ui/LoginModal';
 
 export default function Header() {
   const [scrollProgress, setScrollProgress] = useState(0); // 0-1 for progressive blur
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const { totalItems } = useCart();
   const lastScrollY = useRef(0);
 
@@ -78,6 +80,15 @@ export default function Header() {
 
             {/* Actions */}
             <div className="flex items-center gap-4">
+              {/* Login icon */}
+              <button
+                onClick={() => setLoginOpen(true)}
+                className="text-osso/80 hover:text-osso transition-colors duration-300"
+                aria-label="Minha Conta"
+              >
+                <User size={20} strokeWidth={1.5} />
+              </button>
+
               <Link
                 href="/carrinho"
                 className="relative text-osso/80 hover:text-osso transition-colors duration-300"
@@ -151,6 +162,9 @@ export default function Header() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Login Modal */}
+      <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
     </>
   );
 }

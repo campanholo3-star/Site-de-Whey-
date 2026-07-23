@@ -1,0 +1,58 @@
+Faça as seguintes alterações no site existente, mantendo a estrutura,
+fontes e paleta de cores atuais (dark #0A0A0A + verde-lima #A8E10C, ou
+equivalente já usado no site):
+
+PRIORIDADE 1 — Remover labels numeradas
+Localize e remova todos os textos de numeração de seção que aparecem no
+topo de blocos de conteúdo, como "01 / FIRST LINE", "02 / ...", "03 / ...",
+"04 / ...". Remova o texto e o elemento wrapper (span/div) usado apenas
+para exibir esse número, sem quebrar o layout ao redor (ajuste o
+espaçamento/padding do bloco pai se necessário, para não deixar vazio
+estranho).
+
+PRIORIDADE 2 — Tarja animada (marquee) verde
+Crie um componente de "marquee" (faixa de texto rolando infinitamente)
+com as seguintes características:
+- Fundo verde-lima sólido (mesma cor de destaque já usada no site,
+  ex: #A8E10C ou próxima)
+- Texto em preto ou dark, bold, letras espaçadas (letter-spacing),
+  fonte já usada no site (uppercase)
+- Conteúdo do texto, repetido e intercalado com um ponto "•" como
+  separador: "NOVOS SABORES DISPONÍVEIS • ENVIAMOS PARA TODO BRASIL •
+  USE O CUPOM PRIMEIRACOMPRA"
+- Animação: rolagem contínua e infinita da DIREITA para a ESQUERDA,
+  velocidade moderada (ciclo de ~20s), sem pausas, sem espaços vazios
+  entre repetições (duplicar o conteúdo para loop perfeito)
+- Altura da faixa: compacta (~40-48px), full-width
+
+Aplique esse componente de marquee em DOIS lugares:
+1. Imediatamente abaixo do Hero (antes da seção de vitrine/carrossel
+   de produtos)
+2. Na seção que contém o link "VER TODOS OS PRODUTOS" (entre o final
+   dos cards de produto e o restante da página), substituindo o
+   espaço vazio ali por essa tarja
+
+PRIORIDADE 3 — Ícone de login + modal de autenticação (visual apenas)
+- Adicione um ícone de usuário/login no header, próximo aos outros
+  ícones existentes (ex: ao lado do ícone de carrinho/sacola atual),
+  usando estilo outline/linha fina, cor branca, tamanho consistente
+  com os demais ícones do header
+- Ao clicar no ícone, abrir um modal/janela centralizada com:
+  - Fundo dark (mesma cor do site), bordas arredondadas, leve
+    sombra/glow verde sutil
+  - Título "Entrar" ou "Minha Conta"
+  - Abas ou toggle entre "Login" e "Criar Conta"
+  - Aba Login: campos de E-mail e Senha (inputs estilizados dark
+    com borda fina), botão "Entrar" em verde-lima com texto dark
+  - Aba Criar Conta: campos de Nome, E-mail, Senha, botão "Criar
+    conta" em verde-lima
+  - Botão de fechar (X) no canto superior direito do modal
+  - Overlay escuro semi-transparente atrás do modal
+- IMPORTANTE: implementar SOMENTE o visual/UI do modal e do
+  toggle entre abas (troca de formulário ao clicar). NÃO implementar
+  autenticação real, backend, validação de senha ou envio de dados —
+  é apenas a interface visual por enquanto.
+
+Mantenha responsividade mobile-first: o marquee deve funcionar bem em
+telas pequenas, e o modal de login deve ocupar ~90% da largura da tela
+em mobile, centralizado, com padding interno confortável.

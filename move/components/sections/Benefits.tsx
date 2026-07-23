@@ -80,12 +80,7 @@ export default function Benefits() {
                   transition={{ duration: 0.3, ease: 'easeOut' }}
                   className="w-[280px] sm:w-[320px] lg:w-[340px] shrink-0 text-center p-7 md:p-8 rounded-2xl bg-osso shadow-premium hover:shadow-premium-hover transition-all duration-400 border border-musgo-escuro/[0.04] flex flex-col justify-between"
                 >
-                  <div>
-                    {/* Number */}
-                    <span className="font-destaque text-[10px] uppercase tracking-[0.3em] text-musgo-escuro/25 mb-4 block">
-                      {benefit.number}
-                    </span>
-
+                <div>
                     {/* Icon with gradient background */}
                     <div
                       className={`w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br ${benefit.gradient} flex items-center justify-center hover:scale-105 transition-transform duration-300`}
@@ -121,12 +116,7 @@ export default function Benefits() {
                   transition={{ duration: 0.3, ease: 'easeOut' }}
                   className="w-[280px] sm:w-[320px] lg:w-[340px] shrink-0 text-center p-7 md:p-8 rounded-2xl bg-osso shadow-premium hover:shadow-premium-hover transition-all duration-400 border border-musgo-escuro/[0.04] flex flex-col justify-between"
                 >
-                  <div>
-                    {/* Number */}
-                    <span className="font-destaque text-[10px] uppercase tracking-[0.3em] text-musgo-escuro/25 mb-4 block">
-                      {benefit.number}
-                    </span>
-
+                <div>
                     {/* Icon with gradient background */}
                     <div
                       className={`w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br ${benefit.gradient} flex items-center justify-center hover:scale-105 transition-transform duration-300`}
